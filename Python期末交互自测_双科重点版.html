@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="覆盖 Python 课程第1至10章的交互式期末自测：理论自动评分、编程自评、章节诊断与本地保存。">
+  <title>Python 期末双科自测 · 红标重点版</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --paper: #ffffff;
+      --bg: #f4f7fb;
+      --primary: #3157d5;
+      --primary-dark: #2443ad;
+      --cyan: #31c6d4;
+      --success: #16845b;
+      --success-bg: #ecf9f2;
+      --danger: #d14343;
+      --danger-bg: #fff1f1;
+      --warning: #a05a08;
+      --warning-bg: #fff8e8;
+      --code: #111a2e;
+      --shadow: 0 10px 30px rgba(28, 43, 77, .07);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.72;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--primary); }
+    code {
+      padding: .12em .38em;
+      border-radius: 5px;
+      color: #24479d;
+      background: #edf2ff;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: .91em;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      overflow: auto;
+      padding: 18px 20px;
+      border: 1px solid #263550;
+      border-radius: 12px;
+      color: #e5edff;
+      background: var(--code);
+      line-height: 1.6;
+      tab-size: 4;
+    }
+    pre code { padding: 0; color: inherit; background: none; font-size: 13px; overflow-wrap: normal; }
+    .topbar {
+      position: sticky;
+      z-index: 50;
+      top: 0;
+      border-bottom: 1px solid rgba(226, 232, 240, .9);
+      background: rgba(255, 255, 255, .94);
+      backdrop-filter: blur(14px);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      max-width: 1180px;
+      min-height: 70px;
+      margin: auto;
+      padding: 0 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; white-space: nowrap; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 11px;
+      color: white;
+      background: linear-gradient(145deg, var(--primary), #6c52d9);
+      box-shadow: 0 5px 14px rgba(49, 87, 213, .25);
+      font-family: Georgia, serif;
+      font-size: 20px;
+    }
+    .nav { display: flex; gap: 4px; margin-left: auto; }
+    .nav button {
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 9px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 14px;
+    }
+    .nav button:hover { color: var(--primary); background: #f0f4ff; }
+    .save-state { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .container { max-width: 1180px; margin: auto; padding: 30px 24px 70px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 42px 44px;
+      border-radius: 24px;
+      color: white;
+      background: linear-gradient(125deg, #17284b 0%, #273f85 56%, #3157d5 100%);
+      box-shadow: 0 18px 44px rgba(25, 46, 99, .2);
+    }
+    .hero::after {
+      position: absolute;
+      right: -70px;
+      bottom: -140px;
+      width: 370px;
+      height: 370px;
+      border: 54px solid rgba(49, 198, 212, .16);
+      border-radius: 50%;
+      content: "";
+    }
+    .hero > * { position: relative; z-index: 1; }
+    .eyebrow { margin: 0 0 8px; color: #8de7ee; font-size: 12px; font-weight: 800; letter-spacing: .16em; }
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 43px); line-height: 1.25; letter-spacing: -.02em; }
+    .hero-desc { max-width: 760px; margin: 15px 0 20px; color: #dbe6ff; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge { padding: 5px 11px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: #eaf0ff; background: rgba(255,255,255,.08); font-size: 12px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 9px 16px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: white;
+      background: var(--primary);
+      font-weight: 650;
+      transition: transform .15s, background .15s, box-shadow .15s;
+    }
+    .btn:hover { background: var(--primary-dark); box-shadow: 0 5px 14px rgba(49,87,213,.18); }
+    .btn:active { transform: translateY(1px); }
+    .btn-secondary { border-color: var(--line); color: #3b4a63; background: white; }
+    .btn-secondary:hover { color: var(--primary); background: #f8faff; }
+    .btn-ghost-light { border-color: rgba(255,255,255,.28); color: white; background: rgba(255,255,255,.08); }
+    .btn-ghost-light:hover { background: rgba(255,255,255,.16); }
+    .btn-danger { border-color: #f1cccc; color: var(--danger); background: white; }
+    .btn-danger:hover { background: var(--danger-bg); }
+    .btn-small { min-height: 32px; padding: 5px 11px; font-size: 12px; }
+    .dashboard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0; }
+    .stat {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .stat-label { color: var(--muted); font-size: 13px; }
+    .stat-value { margin: 3px 0; font-size: 28px; font-weight: 800; line-height: 1.35; }
+    .stat-value span { color: var(--muted); font-size: 14px; font-weight: 500; }
+    .stat-note { color: var(--muted); font-size: 12px; }
+    .progress-track { height: 8px; margin-top: 11px; overflow: hidden; border-radius: 999px; background: #e9eef6; }
+    .progress-bar { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--primary), var(--cyan)); transition: width .3s; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 22px; align-items: start; }
+    .main-column { min-width: 0; }
+    .side { position: sticky; top: 92px; display: grid; gap: 14px; }
+    .side-card { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: white; box-shadow: var(--shadow); }
+    .side-card h3 { margin: 0 0 12px; font-size: 16px; }
+    .timer { margin: 5px 0 12px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 29px; font-weight: 750; letter-spacing: .04em; }
+    .timer-actions { display: flex; gap: 8px; }
+    .side-links { display: grid; gap: 7px; }
+    .side-links button { display: flex; justify-content: space-between; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; color: #44516a; background: #f7f9fd; text-align: left; }
+    .side-links button:hover { color: var(--primary); background: #edf2ff; }
+    .side-note { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+    .exam-section { margin-top: 24px; }
+    .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 30px 2px 14px; }
+    .section-heading h2 { margin: 0; font-size: 24px; line-height: 1.35; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .section-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+    .filter-bar { display: none; flex-wrap: wrap; gap: 7px; margin: 12px 0; padding: 10px; border-radius: 12px; background: #eaf0fb; }
+    .filter-bar.visible { display: flex; }
+    .filter-btn { padding: 5px 12px; border: 1px solid transparent; border-radius: 999px; color: var(--muted); background: transparent; font-size: 12px; }
+    .filter-btn.active { border-color: #c9d6fb; color: var(--primary); background: white; }
+    .question {
+      margin-bottom: 14px;
+      padding: 23px 25px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 4px 15px rgba(28,43,77,.035);
+    }
+    .question.is-correct { border-color: #b7e4d0; }
+    .question.is-wrong { border-color: #f0c4c4; }
+    .question.is-unanswered { border-color: #ead3a7; }
+    .question-top { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+    .q-number { color: var(--primary); font-size: 13px; font-weight: 800; }
+    .chapter-tag { padding: 2px 8px; border-radius: 999px; color: #5d6c85; background: #f0f3f8; font-size: 11px; }
+    .result-tag { display: none; margin-left: auto; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .is-correct .result-tag { display: inline-block; color: var(--success); background: var(--success-bg); }
+    .is-wrong .result-tag { display: inline-block; color: var(--danger); background: var(--danger-bg); }
+    .is-unanswered .result-tag { display: inline-block; color: var(--warning); background: var(--warning-bg); }
+    .q-title { margin: 0 0 13px; font-size: 16px; font-weight: 650; }
+    .q-title p { margin: 0; }
+    .q-body > :last-child { margin-bottom: 0; }
+    .options { display: grid; gap: 8px; margin-top: 14px; }
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border: 1px solid #e6ebf3;
+      border-radius: 10px;
+      background: #fbfcfe;
+      cursor: pointer;
+      transition: border .15s, background .15s;
+    }
+    .option:hover { border-color: #b9c8ef; background: #f7f9ff; }
+    .option:has(input:checked) { border-color: #8ca5ec; background: #eff3ff; }
+    .option input { flex: 0 0 auto; width: 16px; height: 16px; margin: 5px 0 0; accent-color: var(--primary); }
+    .option-key { font-weight: 800; }
+    .option-text { min-width: 0; }
+    .option-text p { display: inline; margin: 0; }
+    .graded .option { cursor: default; }
+    .graded .option input { pointer-events: none; }
+    .option.answer-correct { border-color: #99d7bc; background: var(--success-bg); }
+    .option.answer-wrong { border-color: #e8a6a6; background: var(--danger-bg); }
+    .explanation { margin-top: 14px; padding: 12px 14px; border-left: 3px solid #89a3e8; border-radius: 0 9px 9px 0; color: #465672; background: #f5f7fd; font-size: 13px; }
+    .explanation strong { color: var(--primary); }
+    .explanation > :last-child { margin-bottom: 0; }
+    .fill-answer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .blank-field { display: flex; align-items: center; gap: 9px; }
+    .blank-label { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 8px; color: var(--primary); background: #edf2ff; font-weight: 800; }
+    .blank-field input {
+      width: 100%;
+      min-width: 0;
+      padding: 9px 11px;
+      border: 1px solid #dce4f0;
+      border-radius: 9px;
+      outline: none;
+      color: var(--ink);
+      background: #fbfcff;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 13px;
+    }
+    .blank-field input:focus { border-color: #7896e8; box-shadow: 0 0 0 3px rgba(49,87,213,.09); }
+    .blank-field input.blank-correct { border-color: #82cba9; background: var(--success-bg); }
+    .blank-field input.blank-wrong { border-color: #e3a0a0; background: var(--danger-bg); }
+    .submit-panel { margin-top: 18px; padding: 22px; border: 1px solid #ccd8f5; border-radius: var(--radius); background: linear-gradient(110deg, #edf2ff, #f7f9ff); text-align: center; }
+    .submit-panel h3 { margin: 0 0 5px; }
+    .submit-panel p { margin: 0 0 15px; color: var(--muted); font-size: 13px; }
+    .score-breakdown { display: none; grid-template-columns: repeat(4, 1fr); gap: 9px; margin: 16px 0; }
+    .score-breakdown.visible { display: grid; }
+    .score-part { padding: 11px; border-radius: 10px; background: white; }
+    .score-part b { display: block; color: var(--primary); font-size: 20px; }
+    .score-part span { color: var(--muted); font-size: 11px; }
+    .practice-card { overflow: hidden; margin-bottom: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: white; box-shadow: var(--shadow); }
+    .practice-card > summary { display: flex; align-items: center; gap: 12px; padding: 20px 23px; cursor: pointer; list-style: none; }
+    .practice-card > summary::-webkit-details-marker { display: none; }
+    .practice-card > summary::after { margin-left: auto; color: var(--muted); content: "＋"; font-size: 20px; }
+    .practice-card[open] > summary::after { content: "−"; }
+    .practice-number { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 12px; color: white; background: var(--primary); font-weight: 800; }
+    .practice-title { font-weight: 750; }
+    .practice-sub { color: var(--muted); font-size: 12px; font-weight: 400; }
+    .practice-score { margin-left: auto; color: var(--primary); font-size: 13px; font-weight: 750; white-space: nowrap; }
+    .practice-content { padding: 0 23px 23px; border-top: 1px solid var(--line); }
+    .task-statement { padding-top: 4px; }
+    .task-statement h3, .answer-content h3 { margin-top: 20px; font-size: 16px; }
+    .task-statement li, .answer-content li { margin: 5px 0; }
+    .editor-label { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 8px; font-size: 13px; font-weight: 700; }
+    .editor-label span { color: var(--muted); font-size: 11px; font-weight: 400; }
+    .code-editor {
+      display: block;
+      width: 100%;
+      min-height: 260px;
+      resize: vertical;
+      padding: 16px;
+      border: 1px solid #2c3a55;
+      border-radius: 12px;
+      outline: none;
+      color: #e7eeff;
+      background: var(--code);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      tab-size: 4;
+    }
+    .code-editor:focus { border-color: #6f8fdf; box-shadow: 0 0 0 3px rgba(49,87,213,.1); }
+    .rubric-box { margin-top: 17px; padding: 16px; border-radius: 12px; background: #f7f9fc; }
+    .rubric-box h4 { margin: 0 0 10px; font-size: 14px; }
+    .rubric-item { display: flex; align-items: flex-start; gap: 9px; padding: 7px 0; color: #46536a; font-size: 13px; cursor: pointer; }
+    .rubric-item input { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 4px; accent-color: var(--success); }
+    .rubric-points { flex: 0 0 auto; min-width: 34px; color: var(--success); font-weight: 750; }
+    .reference { margin-top: 15px; border: 1px solid #e2e7f0; border-radius: 12px; }
+    .reference summary { padding: 12px 15px; color: var(--primary); cursor: pointer; font-size: 13px; font-weight: 700; }
+    .answer-content { padding: 0 16px 12px; }
+    .diagnosis-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .diagnosis-item { padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: #fbfcfe; }
+    .diagnosis-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+    .diagnosis-head b { font-size: 12px; }
+    .diagnosis-percent { color: var(--primary); font-weight: 800; }
+    .diagnosis-topic { margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .empty-state { padding: 22px; border: 1px dashed #cbd5e1; border-radius: 12px; color: var(--muted); background: #f8fafc; text-align: center; font-size: 13px; }
+    .notice { margin-top: 18px; padding: 15px 18px; border-left: 4px solid #d69a36; border-radius: 0 12px 12px 0; color: #6d5329; background: #fff9ed; font-size: 13px; }
+    .footer { margin-top: 34px; color: var(--muted); text-align: center; font-size: 12px; }
+    .toast { position: fixed; z-index: 100; right: 24px; bottom: 24px; max-width: min(390px, calc(100% - 48px)); padding: 12px 18px; border-radius: 11px; color: white; background: #18253e; box-shadow: 0 10px 30px rgba(0,0,0,.18); opacity: 0; transform: translateY(12px); pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+      .side { position: static; grid-template-columns: repeat(2, 1fr); }
+      .dashboard { grid-template-columns: repeat(2, 1fr); }
+      .nav { display: none; }
+      .save-state { margin-left: auto; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 18px 13px 50px; }
+      .topbar-inner { padding: 0 14px; }
+      .brand-text { font-size: 14px; }
+      .save-state { display: none; }
+      .hero { padding: 29px 23px; border-radius: 18px; }
+      .dashboard { gap: 9px; }
+      .stat { padding: 15px; }
+      .stat-value { font-size: 23px; }
+      .side { grid-template-columns: 1fr; }
+      .question { padding: 18px 16px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .section-actions { justify-content: flex-start; }
+      .fill-answer-grid, .diagnosis-grid { grid-template-columns: 1fr; }
+      .score-breakdown { grid-template-columns: repeat(2, 1fr); }
+      .practice-card > summary { padding: 16px; }
+      .practice-content { padding: 0 16px 18px; }
+      .practice-score { display: none; }
+    }
+    @media print {
+      .topbar, .hero-actions, .side, .section-actions, .filter-bar, .submit-panel, .code-editor, .rubric-box, .toast, .notice { display: none !important; }
+      body { background: white; }
+      .container { max-width: none; padding: 0; }
+      .hero { padding: 20px; color: black; background: none; box-shadow: none; }
+      .hero-desc, .eyebrow { color: #444; }
+      .badges { display: none; }
+      .workspace { display: block; }
+      .question, .practice-card { break-inside: avoid; box-shadow: none; }
+      .practice-card { display: block; }
+      .practice-card > .practice-content { display: block; }
+      .reference { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark">Py</span><span class="brand-text">Python 期末双科自测</span></div>
+      <nav class="nav" aria-label="页面导航">
+        <button data-target="dashboard">总览</button>
+        <button data-target="choice-section">理论课</button>
+        <button data-target="judge-section">判断</button>
+        <button data-target="fill-section">填空</button>
+        <button data-target="practice-section">实践课</button>
+        <button data-target="diagnosis-section">诊断</button>
+      </nav>
+      <span class="save-state" id="save-state">作答自动保存在本机</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="dashboard">
+      <p class="eyebrow">PYTHON FINAL SELF-ASSESSMENT</p>
+      <h1>双科分测，主攻红标重点。</h1>
+      <p class="hero-desc">理论课与实践课为两个独立科目，分别评分、计时训练和导出。依据红标要求，理论课 86% 分值集中于第 2～6 章；实践课 4 道编程题全部围绕第 2～6 章。</p>
+      <div class="badges">
+        <span class="badge">理论课 100 分</span><span class="badge">实践课 4 题 · 独立自评</span><span class="badge">红标重点：第 2～6 章</span><span class="badge">无网络依赖</span>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-ghost-light" id="continue-btn">继续理论课 →</button>
+        <button class="btn btn-ghost-light" id="continue-practice-btn">进入实践课 →</button>
+        <button class="btn btn-ghost-light" id="print-btn">打印 / 保存 PDF</button>
+        <button class="btn btn-ghost-light" id="export-btn">导出我的作答</button>
+      </div>
+    </section>
+
+    <section class="dashboard" aria-label="成绩与进度">
+      <article class="stat"><div class="stat-label">理论课成绩</div><div class="stat-value" id="theory-score">— <span>/ 100</span></div><div class="stat-note" id="theory-note">提交理论卷后生成</div></article>
+      <article class="stat"><div class="stat-label">实践课自评</div><div class="stat-value" id="practice-score">0 <span>/ 100</span></div><div class="stat-note">按评分点逐项勾选</div></article>
+      <article class="stat"><div class="stat-label">理论课进度</div><div class="stat-value" id="progress-text">0 <span>/ 44</span></div><div class="progress-track"><div class="progress-bar" id="overall-progress"></div></div></article>
+      <article class="stat"><div class="stat-label">实践课进度</div><div class="stat-value" id="wrong-count">—</div><div class="stat-note" id="wrong-note">独立记录代码与自评分</div></article>
+    </section>
+
+    <div class="workspace">
+      <div class="main-column">
+        <section class="exam-section" id="choice-section">
+          <div class="section-heading"><div><h2>一、单项选择题</h2><p>35 题，每题 2 分，共 70 分</p></div></div>
+          <div class="filter-bar" id="theory-filters"><span class="stat-note">筛选全部理论题：</span><button class="filter-btn active" data-filter="all">全部</button><button class="filter-btn" data-filter="wrong">只看错题</button><button class="filter-btn" data-filter="unanswered">只看未完成</button></div>
+          <div id="choice-list"></div>
+        </section>
+
+        <section class="exam-section" id="judge-section">
+          <div class="section-heading"><div><h2>二、判断题</h2><p>5 题，每题 2 分，共 10 分</p></div></div>
+          <div id="judge-list"></div>
+        </section>
+
+        <section class="exam-section" id="fill-section">
+          <div class="section-heading"><div><h2>三、填空题</h2><p>4 题，每题 5 空，每空 1 分，共 20 分</p></div></div>
+          <div id="fill-list"></div>
+        </section>
+
+        <section class="submit-panel" id="submit-panel">
+          <h3>理论课独立完成后再提交</h3>
+          <p>理论课满分 100 分。提交后显示成绩、正确答案、解析和章节诊断，不计入实践课成绩。</p>
+          <button class="btn" id="submit-theory">提交并评分理论卷</button>
+          <button class="btn btn-secondary" id="retry-theory">重新作答理论卷</button>
+          <div class="score-breakdown" id="score-breakdown"></div>
+        </section>
+
+        <section class="exam-section" id="practice-section">
+          <div class="section-heading">
+            <div><h2>实践课｜编程考试</h2><p>独立科目 · 4 题 · 红标第 2～6 章</p></div>
+            <div class="section-actions"><button class="btn btn-secondary btn-small" id="open-all-practice">全部展开</button><button class="btn btn-secondary btn-small" id="reset-practice">重做实践课</button></div>
+          </div>
+          <div class="notice">实践课与理论课独立评分。本页保存代码与自评记录，不直接执行 Python；请将代码复制到 IDLE 或其他本地环境运行。每题 25 分仅用于训练自评，截图未规定实践课官方分值。</div>
+          <div id="practice-list"></div>
+        </section>
+      </div>
+
+      <aside class="side">
+        <section class="side-card">
+          <h3>双科独立计时</h3>
+          <div class="stat-label">理论课用时</div><div class="timer" id="timer">00:00:00</div>
+          <div class="timer-actions"><button class="btn btn-small" id="timer-toggle">开始</button><button class="btn btn-secondary btn-small" id="timer-reset">清零</button></div>
+          <div class="stat-label" style="margin-top:16px">实践课用时</div><div class="timer" id="practice-timer">00:00:00</div>
+          <div class="timer-actions"><button class="btn btn-small" id="practice-timer-toggle">开始</button><button class="btn btn-secondary btn-small" id="practice-timer-reset">清零</button></div>
+          <p class="side-note">两科分别计时，启动一科计时会暂停另一科。</p>
+        </section>
+        <section class="side-card">
+          <h3>快速跳转</h3>
+          <div class="side-links">
+            <button data-target="choice-section"><span>单项选择题</span><span id="side-choice">0/35</span></button>
+            <button data-target="judge-section"><span>判断题</span><span id="side-judge">0/5</span></button>
+            <button data-target="fill-section"><span>填空题</span><span id="side-fill">0/4</span></button>
+            <button data-target="practice-section"><span>编程实践题</span><span id="side-practice">0/4</span></button>
+          </div>
+        </section>
+        <section class="side-card" id="diagnosis-section">
+          <h3>理论课章节诊断</h3>
+          <div id="diagnosis-content"><div class="empty-state">提交理论卷后，这里会显示各章掌握度。</div></div>
+        </section>
+        <button class="btn btn-danger" id="reset-all">清空全部作答</button>
+      </aside>
+    </div>
+
+    <footer class="footer">Python 期末双科自测 · 红标重点为第 2～6 章 · 理论与实践独立评分 · 作答仅保存在当前浏览器中，更换浏览器前请导出</footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const QUESTIONS = [{"id": 1, "kind": "choice", "titleHtml": "<p>关于 IDLE 的两种工作模式，下列说法正确的是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p>交互模式会自动把全部输入保存为 <code>.py<\/code> 文件<\/p>"}, {"key": "B", "textHtml": "<p>文件模式适合编写完整程序，可保存后按 F5 运行<\/p>"}, {"key": "C", "textHtml": "<p>文件模式的运行结果不能显示在交互窗口中<\/p>"}, {"key": "D", "textHtml": "<p>IDLE 是必须另行下载的第三方库<\/p>"}], "answer": "B", "explanationHtml": "<p>IDLE 文件模式用于保存完整 <code>.py<\/code> 程序，可通过“Run Module”或 F5 运行；交互模式不会自动保存全部输入。<\/p>", "chapters": [1], "points": 2}, {"id": 2, "kind": "choice", "titleHtml": "<p>下列标识符中，合法且符合一般变量命名规范的是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>2total<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>for<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>total-score<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>total_score<\/code><\/p>"}], "answer": "D", "explanationHtml": "<p>标识符不能以数字开头，不能使用关键字，也不能含连字符；蛇形命名适合普通变量。<\/p>", "chapters": [2], "points": 2}, {"id": 3, "kind": "choice", "titleHtml": "<p>执行下列代码，输出结果是（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">x = 3\nx /= 2\nprint(x, 7 // 3, 7 % 3, 2 ** 3)\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p><code>1 2 1 8<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>1.5 2 1 8<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>1.5 2.0 1 6<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>1.5 2 0 8<\/code><\/p>"}], "answer": "B", "explanationHtml": "<p><code>/=<\/code> 使用真除法，所以 <code>x<\/code> 为 <code>1.5<\/code>；<code>7//3=2<\/code>，<code>7%3=1<\/code>，<code>2**3=8<\/code>。<\/p>", "chapters": [2], "points": 2}, {"id": 4, "kind": "choice", "titleHtml": "<p>执行 <code>print(bin(10), oct(10), hex(10), int(\"1010\", 2))<\/code>，结果是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>1010 12 a 10<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>0b1010 0o12 0xa 10<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>0b1010 0o12 0xA 1010<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>0b1010 0o10 0xa 2<\/code><\/p>"}], "answer": "B", "explanationHtml": "<p><code>bin/oct/hex<\/code> 返回带前缀的字符串；<code>int(\"1010\", 2)<\/code> 按二进制解释，结果为十进制整数 10。<\/p>", "chapters": [2], "points": 2}, {"id": 5, "kind": "choice", "titleHtml": "<p>执行下列代码，输出结果是（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">a = [1, 2]\nb = [1, 2]\nprint(a == b, a is b, 5 ^ 3, ~3)\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p><code>True True 6 4<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>False False 6 -4<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>True False 6 -4<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>True False 8 -3<\/code><\/p>"}], "answer": "C", "explanationHtml": "<p>两个列表值相等但通常不是同一对象；<code>5^3=6<\/code>，按位取反满足 <code>~x=-x-1<\/code>，故 <code>~3=-4<\/code>。<\/p>", "chapters": [2], "points": 2}, {"kind": "choice", "titleHtml": "<p>关于 Python 对象的可变性，下列说法正确的是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p>整数是不可变对象，给变量重新赋值通常会使其绑定到新对象<\/p>"}, {"key": "B", "textHtml": "<p>列表是不可变对象，<code>append()<\/code> 会创建新列表<\/p>"}, {"key": "C", "textHtml": "<p>字符串可以通过索引赋值修改其中的字符<\/p>"}, {"key": "D", "textHtml": "<p>元组与列表都可以自由增删元素<\/p>"}], "answer": "A", "explanationHtml": "<p><code>int<\/code>、<code>str<\/code>、<code>tuple<\/code> 属于不可变类型；<code>list<\/code> 属于可变类型，<code>append()<\/code> 通常直接修改原列表。<\/p>", "chapters": [2], "points": 2, "id": 6}, {"kind": "choice", "titleHtml": "<p>执行 <code>print(bool(0.0), bool([]), bool(\"0\"), True + 1)<\/code>，结果是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>False False False 2<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>False False True 2<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>True True True 1<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>False True True 2<\/code><\/p>"}], "answer": "B", "explanationHtml": "<p>数字零和空列表为假值；非空字符串 <code>\"0\"<\/code> 为真值；<code>True<\/code> 参与算术运算时数值为 1。<\/p>", "chapters": [2], "points": 2, "id": 7}, {"kind": "choice", "titleHtml": "<p>执行 <code>print(2 + 3 * 4 ** 2, not 3 &gt; 2 or 2 &gt; 1)<\/code>，结果是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>50 True<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>50 False<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>80 True<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>48 False<\/code><\/p>"}], "answer": "A", "explanationHtml": "<p>幂运算优先于乘法，乘法优先于加法，所以算术表达式为 <code>2+3*16=50<\/code>；<code>not True or True<\/code> 为 <code>True<\/code>。<\/p>", "chapters": [2], "points": 2, "id": 8}, {"id": 9, "kind": "choice", "titleHtml": "<p>执行 <code>print(1, 2, 3, sep=\"|\", end=\".\")<\/code>，输出结果是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>1 2 3.<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>1|2|3.<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>1|2|3<\/code> 后换行<\/p>"}, {"key": "D", "textHtml": "<p><code>1.2.3|<\/code><\/p>"}], "answer": "B", "explanationHtml": "<p><code>sep<\/code> 控制多个值之间的分隔符，<code>end<\/code> 控制全部值输出后的结束符。<\/p>", "chapters": [3], "points": 2}, {"id": 10, "kind": "choice", "titleHtml": "<p><code>\"{0:*&gt;8}\".format(\"BIT\")<\/code> 的结果是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>BIT*****<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>*****BIT<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>********BIT<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>***BIT**<\/code><\/p>"}], "answer": "B", "explanationHtml": "<p><code>*<\/code> 为填充字符，<code>&gt;<\/code> 为右对齐，总宽度为 8；<code>BIT<\/code> 占 3 个位置，左侧填 5 个 <code>*<\/code>。<\/p>", "chapters": [3], "points": 2}, {"id": 11, "kind": "choice", "titleHtml": "<p>执行 <code>print(round(2.5), round(3.5), eval(\"5*1\" + \"3\"))<\/code>，结果是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>2 3 65<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>3 4 65<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>2 4 65<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>2 4 5151<\/code><\/p>"}], "answer": "C", "explanationHtml": "<p><code>round()<\/code> 在题设的恰好半边情形采用“五成双”；字符串拼接后，<code>eval(\"5*13\")<\/code> 得 65。<\/p>", "chapters": [3], "points": 2}, {"kind": "choice", "titleHtml": "<p>执行下列代码，输出结果是（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">s = &quot;Python&quot;\nprint(s[0:3], s[-1], s[::-1])\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p><code>Pyt n nohtyP<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>Pyt o nohtyP<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>Pyth n Python<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>Pyt n nohty<\/code><\/p>"}], "answer": "A", "explanationHtml": "<p>切片 <code>[0:3]<\/code> 包含索引 0、1、2；<code>[-1]<\/code> 取最后一个字符；<code>[::-1]<\/code> 将字符串反转。<\/p>", "chapters": [3], "points": 2, "id": 12}, {"kind": "choice", "titleHtml": "<p>关于 <code>math<\/code> 库的导入与调用，下列写法能够正确计算 9 的平方根的是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>import math<\/code>，随后调用 <code>math.sqrt(9)<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>from math import sqrt<\/code>，随后调用 <code>math.sqrt(9)<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>import math as m<\/code>，随后调用 <code>sqrt(9)<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>from math import fabs<\/code>，随后调用 <code>sqrt(9)<\/code><\/p>"}], "answer": "A", "explanationHtml": "<p><code>import math<\/code> 后使用 <code>math.sqrt(9)<\/code>；特定导入 <code>from math import sqrt<\/code> 后应直接调用 <code>sqrt(9)<\/code>。<\/p>", "chapters": [3], "points": 2, "id": 13}, {"id": 14, "kind": "choice", "titleHtml": "<p>已知 <code>score = 80<\/code>，执行下列代码后输出（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">if score &gt;= 90:\n    print(&quot;优秀&quot;)\nelif score &gt;= 80:\n    print(&quot;良好&quot;)\nelif score &gt;= 70:\n    print(&quot;中等&quot;)\nelif score &gt;= 60:\n    print(&quot;及格&quot;)\nelse:\n    print(&quot;不及格&quot;)\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p>优秀<\/p>"}, {"key": "B", "textHtml": "<p>良好<\/p>"}, {"key": "C", "textHtml": "<p>中等<\/p>"}, {"key": "D", "textHtml": "<p>良好和中等<\/p>"}], "answer": "B", "explanationHtml": "<p>80 不满足第一分支，满足 <code>score&gt;=80<\/code>；进入一个 <code>elif<\/code> 后，不再执行后续同级分支。<\/p>", "chapters": [4], "points": 2}, {"id": 15, "kind": "choice", "titleHtml": "<p>关于随机整数范围，下列说法正确的是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>random.randint(0, 100)<\/code> 和 <code>random.randrange(0, 100)<\/code> 都可能生成 100<\/p>"}, {"key": "B", "textHtml": "<p><code>random.randint(0, 100)<\/code> 可能生成 100，而 <code>random.randrange(0, 100)<\/code> 不会生成 100<\/p>"}, {"key": "C", "textHtml": "<p>二者都不会生成 0<\/p>"}, {"key": "D", "textHtml": "<p><code>random.randrange(0, 100, 10)<\/code> 可能生成 95<\/p>"}], "answer": "B", "explanationHtml": "<p><code>randint(a,b)<\/code> 两端均可能取到；<code>randrange(a,b)<\/code> 的停止值不包含在范围内。<\/p>", "chapters": [4], "points": 2}, {"id": 16, "kind": "choice", "titleHtml": "<p>关于 <code>random.seed(10)<\/code> 的作用，下列说法正确的是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p>让每次 <code>random()<\/code> 都返回同一个数<\/p>"}, {"key": "B", "textHtml": "<p>使随后生成的随机数只能是整数<\/p>"}, {"key": "C", "textHtml": "<p>重新设置相同种子后，可复现相同的伪随机数序列<\/p>"}, {"key": "D", "textHtml": "<p>将随机数范围固定为 <code>[0, 10]<\/code><\/p>"}], "answer": "C", "explanationHtml": "<p>种子用于初始化伪随机数序列；相同种子可复现序列，并非每次调用都返回同一个数。<\/p>", "chapters": [4], "points": 2}, {"kind": "choice", "titleHtml": "<p>已知 <code>bmi = 24<\/code>，按照课程中的 BMI 分类代码，应判定为（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">if bmi &lt; 18.5:\n    body_type = &quot;偏瘦&quot;\nelif bmi &lt; 24:\n    body_type = &quot;正常&quot;\nelif bmi &lt; 28:\n    body_type = &quot;偏胖&quot;\nelse:\n    body_type = &quot;肥胖&quot;\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p>偏瘦<\/p>"}, {"key": "B", "textHtml": "<p>正常<\/p>"}, {"key": "C", "textHtml": "<p>偏胖<\/p>"}, {"key": "D", "textHtml": "<p>肥胖<\/p>"}], "answer": "C", "explanationHtml": "<p>分类代码依次为 <code>&lt;18.5<\/code>、<code>&lt;24<\/code>、<code>&lt;28<\/code>、否则。24 不满足 <code>&lt;24<\/code>，但满足 <code>&lt;28<\/code>，故为偏胖。<\/p>", "chapters": [4], "points": 2, "id": 17}, {"id": 18, "kind": "choice", "titleHtml": "<p><code>list(range(10, 1, -2))<\/code> 的结果是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>[10, 8, 6, 4, 2]<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>[10, 8, 6, 4, 2, 0]<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>[8, 6, 4, 2]<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>[2, 4, 6, 8, 10]<\/code><\/p>"}], "answer": "A", "explanationHtml": "<p>负步长从 10 递减，包含起点，不包含停止值 1。<\/p>", "chapters": [5], "points": 2}, {"id": 19, "kind": "choice", "titleHtml": "<p>下列程序可能因后期加水量恒为 0 而无法结束。最能直接修复该问题的是（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">water_level = 0\ntarget_level = 500\nwhile water_level &lt; target_level:\n    add_water = (target_level - water_level) // 10\n    water_level += add_water\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p>把 <code>while<\/code> 改为 <code>if<\/code><\/p>"}, {"key": "B", "textHtml": "<p>把 <code>add_water<\/code> 改为 <code>max(1, (target_level - water_level) // 10)<\/code><\/p>"}, {"key": "C", "textHtml": "<p>删除 <code>water_level += add_water<\/code><\/p>"}, {"key": "D", "textHtml": "<p>把目标水位改为 <code>target_level = 0<\/code><\/p>"}], "answer": "B", "explanationHtml": "<p>差值不足 10 时整除结果为 0；<code>max(1, ...)<\/code> 保证每轮至少增加 1，条件变量能有效更新。<\/p>", "chapters": [5], "points": 2}, {"id": 20, "kind": "choice", "titleHtml": "<p>执行下列代码，输出结果是（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">sum_squares = 0\nfor num in range(1, 11):\n    if num % 2 == 0:\n        continue\n    sum_squares += num ** 2\nprint(sum_squares)\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p>55<\/p>"}, {"key": "B", "textHtml": "<p>165<\/p>"}, {"key": "C", "textHtml": "<p>220<\/p>"}, {"key": "D", "textHtml": "<p>385<\/p>"}], "answer": "B", "explanationHtml": "<p><code>continue<\/code> 跳过偶数，累加 $1^2+3^2+5^2+7^2+9^2=165$。<\/p>", "chapters": [5], "points": 2}, {"id": 21, "kind": "choice", "titleHtml": "<p>执行下列代码，输出结果是（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">data = [3, 5, 7, 9]\nfor value in data:\n    if value &lt; 0:\n        print(&quot;检测到负数&quot;)\n        break\nelse:\n    print(&quot;所有数据均为非负数&quot;)\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p>只输出 <code>检测到负数<\/code><\/p>"}, {"key": "B", "textHtml": "<p>只输出 <code>所有数据均为非负数<\/code><\/p>"}, {"key": "C", "textHtml": "<p>两行都输出<\/p>"}, {"key": "D", "textHtml": "<p>不输出任何内容<\/p>"}], "answer": "B", "explanationHtml": "<p>循环未被 <code>break<\/code> 打断，完整遍历后执行循环的 <code>else<\/code>。<\/p>", "chapters": [5], "points": 2}, {"kind": "choice", "titleHtml": "<p>下列嵌套循环中，内层循环体总共执行的次数是（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">for i in range(1, 4):\n    for j in range(1, i + 1):\n        print(i, j)\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p>3 次<\/p>"}, {"key": "B", "textHtml": "<p>5 次<\/p>"}, {"key": "C", "textHtml": "<p>6 次<\/p>"}, {"key": "D", "textHtml": "<p>9 次<\/p>"}], "answer": "C", "explanationHtml": "<p>外层 <code>i<\/code> 分别为 1、2、3，内层分别执行 1、2、3 次，总次数为 <code>1+2+3=6<\/code>。<\/p>", "chapters": [5], "points": 2, "id": 22}, {"kind": "choice", "titleHtml": "<p>执行下列代码，输出结果是（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">i = 0\ntotal = 0\nwhile True:\n    i += 1\n    if i &gt; 5:\n        break\n    if i % 2 == 0:\n        continue\n    total += i\nprint(total)\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p>6<\/p>"}, {"key": "B", "textHtml": "<p>9<\/p>"}, {"key": "C", "textHtml": "<p>15<\/p>"}, {"key": "D", "textHtml": "<p>程序不会结束<\/p>"}], "answer": "B", "explanationHtml": "<p><code>continue<\/code> 跳过偶数，只累加 1、3、5；当 <code>i<\/code> 增加到 6 时执行 <code>break<\/code>，结果为 9。<\/p>", "chapters": [5], "points": 2, "id": 23}, {"id": 24, "kind": "choice", "titleHtml": "<p>下列表达式或方法调用的结果，错误的是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>\"ABC01\".isupper()<\/code> 的结果为 <code>True<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>\"85\".isdigit()<\/code> 的结果为 <code>True<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>\"abc\".upper()<\/code> 的结果为 <code>\"ABC\"<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>\"Hello\"[10]<\/code> 的结果为空字符串<\/p>"}], "answer": "D", "explanationHtml": "<p>单个索引越界会触发 <code>IndexError<\/code>，不会返回空字符串；切片越界与单索引越界的行为不同。<\/p>", "chapters": [6], "points": 2}, {"id": 25, "kind": "choice", "titleHtml": "<p>执行下列代码，输出结果是（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">lst = [1, 2, 3, 2]\nx = lst.pop(1)\nlst.remove(2)\nprint(x, lst)\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p><code>1 [2, 3, 2]<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>2 [1, 3]<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>2 [1, 3, 2]<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>2 [1, 2, 3]<\/code><\/p>"}], "answer": "B", "explanationHtml": "<p><code>pop(1)<\/code> 返回并删除索引 1 的元素 2，列表变为 <code>[1,3,2]<\/code>；<code>remove(2)<\/code> 再删除首个值为 2 的元素。<\/p>", "chapters": [6], "points": 2}, {"id": 26, "kind": "choice", "titleHtml": "<p>执行下列代码，输出结果是（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">t = (&quot;小李&quot;, 85, 95, 88)\nname, *scores = t\nprint(type(scores), scores)\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p><code>&lt;class 'tuple'&gt; (85, 95, 88)<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>&lt;class 'list'&gt; [85, 95, 88]<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>&lt;class 'list'&gt; [\"小李\", 85, 95, 88]<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>&lt;class 'str'&gt; 85<\/code><\/p>"}], "answer": "B", "explanationHtml": "<p>扩展解包中的星号变量接收多个元素，其类型为列表。<\/p>", "chapters": [6], "points": 2}, {"id": 27, "kind": "choice", "titleHtml": "<p>执行下列代码，输出结果是（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">d = {&quot;a&quot;: 1, &quot;b&quot;: 2}\nprint(d.get(&quot;c&quot;, 0), &quot;b&quot; in d, &quot;2&quot; in d)\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p><code>None True True<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>0 True False<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>0 False True<\/code><\/p>"}, {"key": "D", "textHtml": "<p>触发 <code>KeyError<\/code><\/p>"}], "answer": "B", "explanationHtml": "<p><code>get(\"c\",0)<\/code> 在键不存在时返回 0；字典的 <code>in<\/code> 只检查键，字符串 <code>\"2\"<\/code> 不是该字典的键。<\/p>", "chapters": [6], "points": 2}, {"id": 28, "kind": "choice", "titleHtml": "<p>集合 <code>{1, 2, 3} ^ {3, 4}<\/code> 的结果等于（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>{3}<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>{1, 2}<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>{1, 2, 3, 4}<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>{1, 2, 4}<\/code><\/p>"}], "answer": "D", "explanationHtml": "<p><code>^<\/code> 为对称差集，保留只在其中一个集合中出现的元素。集合本身无序。<\/p>", "chapters": [6], "points": 2}, {"id": 29, "kind": "choice", "titleHtml": "<p>关于 <code>enumerate([\"a\", \"b\"], 1)<\/code>，下列说法正确的是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p>遍历时依次得到 <code>(0, \"a\")<\/code>、<code>(1, \"b\")<\/code><\/p>"}, {"key": "B", "textHtml": "<p>遍历时依次得到 <code>(1, \"a\")<\/code>、<code>(2, \"b\")<\/code><\/p>"}, {"key": "C", "textHtml": "<p>它只返回元素，不返回索引<\/p>"}, {"key": "D", "textHtml": "<p>它会把原列表修改为 <code>[(1, \"a\"), (2, \"b\")]<\/code><\/p>"}], "answer": "B", "explanationHtml": "<p><code>start=1<\/code> 使索引从 1 开始；<code>enumerate()<\/code> 不会原地修改原列表。<\/p>", "chapters": [6], "points": 2}, {"id": 30, "kind": "choice", "titleHtml": "<p>执行下列代码，输出结果是（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">def add(a, b=1):\n    return a + b\n\nprint(add(3, 5), add(3))\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p><code>4 4<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>8 3<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>8 4<\/code><\/p>"}, {"key": "D", "textHtml": "<p>第二次调用必然报错<\/p>"}], "answer": "C", "explanationHtml": "<p>第一次调用的实参 5 覆盖默认值，第二次调用使用 <code>b=1<\/code>。<\/p>", "chapters": [7], "points": 2}, {"id": 31, "kind": "choice", "titleHtml": "<p>执行下列代码后，外部列表 <code>x<\/code> 的值是（　　）。<\/p>", "bodyHtml": "<pre><code class=\"language-python\">def f(ls):\n    ls.append(4)\n\nx = [1, 2, 3]\nf(x)\n<\/code><\/pre>", "options": [{"key": "A", "textHtml": "<p><code>[1, 2, 3]<\/code><\/p>"}, {"key": "B", "textHtml": "<p><code>[1, 2, 3, 4]<\/code><\/p>"}, {"key": "C", "textHtml": "<p><code>[4]<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>None<\/code><\/p>"}], "answer": "B", "explanationHtml": "<p>形参与实参引用同一列表，函数内 <code>append()<\/code> 原地修改列表，因此外部对象随之改变。<\/p>", "chapters": [7], "points": 2}, {"id": 32, "kind": "choice", "titleHtml": "<p>关于 <code>try-except-else-finally<\/code>，下列说法正确的是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>else<\/code> 在发生指定异常时执行<\/p>"}, {"key": "B", "textHtml": "<p><code>finally<\/code> 只在未发生异常时执行<\/p>"}, {"key": "C", "textHtml": "<p>未发生异常时可执行 <code>else<\/code>；无论是否发生异常，<code>finally<\/code> 都执行<\/p>"}, {"key": "D", "textHtml": "<p>一个 <code>try<\/code> 后只能写一个 <code>except<\/code>，且必须写异常类型<\/p>"}], "answer": "C", "explanationHtml": "<p>未发生异常时执行 <code>else<\/code>；发生异常时执行匹配的 <code>except<\/code>；<code>finally<\/code> 用于必然收尾。<\/p>", "chapters": [8], "points": 2}, {"id": 33, "kind": "choice", "titleHtml": "<p>关于文件打开模式，下列说法正确的是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>'w'<\/code> 在文件已存在时保留原内容并从末尾写入<\/p>"}, {"key": "B", "textHtml": "<p><code>'a'<\/code> 会先清空原文件<\/p>"}, {"key": "C", "textHtml": "<p><code>'x'<\/code> 在文件已存在时正常覆盖<\/p>"}, {"key": "D", "textHtml": "<p><code>'r'<\/code> 要求文件存在；<code>'a'<\/code> 在文件不存在时可创建文件<\/p>"}], "answer": "D", "explanationHtml": "<p><code>'r'<\/code> 不会自动创建缺失文件；<code>'a'<\/code> 可创建文件并保留已有内容；<code>'w'<\/code> 会清空，<code>'x'<\/code> 要求文件不存在。<\/p>", "chapters": [9], "points": 2}, {"id": 34, "kind": "choice", "titleHtml": "<p>使用 <code>'w+'<\/code> 打开文件并执行 <code>writelines()<\/code> 后，直接遍历文件却没有输出。最合理的原因是及修复方法是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p><code>writelines()<\/code> 不能写入列表；应改用 <code>write()<\/code> 写入列表<\/p>"}, {"key": "B", "textHtml": "<p>文件指针位于末尾；读回前可执行 <code>seek(0)<\/code><\/p>"}, {"key": "C", "textHtml": "<p>文件自动关闭；必须重新以 <code>'w'<\/code> 打开<\/p>"}, {"key": "D", "textHtml": "<p>列表元素必须是数字；应先全部转换为整数<\/p>"}], "answer": "B", "explanationHtml": "<p>写入后指针位于末尾，继续读取已无可读内容；<code>seek(0)<\/code> 将指针移回开头。<\/p>", "chapters": [9], "points": 2}, {"id": 35, "kind": "choice", "titleHtml": "<p>执行 <code>fig, ax = plt.subplots(1, 2)<\/code> 后，下列理解正确的是（　　）。<\/p>", "bodyHtml": "", "options": [{"key": "A", "textHtml": "<p>创建两个 <code>Figure<\/code>，每个 <code>Figure<\/code> 没有坐标系<\/p>"}, {"key": "B", "textHtml": "<p>创建一个 <code>Figure<\/code>，其中包含一行两列的两个 <code>Axes<\/code><\/p>"}, {"key": "C", "textHtml": "<p>创建一个 <code>Axes<\/code>，其中包含两个 <code>Figure<\/code><\/p>"}, {"key": "D", "textHtml": "<p><code>fig<\/code> 和 <code>ax<\/code> 都只能表示画布背景颜色<\/p>"}], "answer": "B", "explanationHtml": "<p><code>subplots(1,2)<\/code> 在一个画布 <code>Figure<\/code> 中建立一行两列的坐标系 <code>Axes<\/code>。<\/p>", "chapters": [10], "points": 2}, {"kind": "judge", "titleHtml": "<ol start=\"36\">\n<li>浮点数存储和运算可能产生末位误差，比较两个浮点数是否接近时可使用 <code>math.isclose()<\/code>。（　　）<\/li>\n<\/ol>", "bodyHtml": "", "options": [{"key": "√", "textHtml": "<p>正确<\/p>"}, {"key": "×", "textHtml": "<p>错误<\/p>"}], "answer": "√", "explanationHtml": "<p>二进制浮点表示可能产生误差，例如 <code>0.1+0.2<\/code> 的结果并非精确的 <code>0.3<\/code>，可使用 <code>math.isclose()<\/code> 或误差阈值。<\/p>", "chapters": [2], "points": 2}, {"kind": "judge", "titleHtml": "<ol start=\"37\">\n<li><code>input()<\/code> 接收到的数值文本也属于字符串；进行算术计算前通常需要显式转换类型。（　　）<\/li>\n<\/ol>", "bodyHtml": "", "options": [{"key": "√", "textHtml": "<p>正确<\/p>"}, {"key": "×", "textHtml": "<p>错误<\/p>"}], "answer": "√", "explanationHtml": "<p><code>input()<\/code> 返回字符串，即使输入内容看起来是整数或小数；计算前通常使用 <code>int()<\/code> 或 <code>float()<\/code>。<\/p>", "chapters": [3], "points": 2}, {"kind": "judge", "titleHtml": "<ol start=\"38\">\n<li>在 <code>if-elif-else<\/code> 结构中，只要多个条件同时成立，就会依次执行多个 <code>elif<\/code> 分支。（　　）<\/li>\n<\/ol>", "bodyHtml": "", "options": [{"key": "√", "textHtml": "<p>正确<\/p>"}, {"key": "×", "textHtml": "<p>错误<\/p>"}], "answer": "×", "explanationHtml": "<p>同一组 <code>if-elif-else<\/code> 最多执行一个分支；进入一个分支后，不再判断后续同级 <code>elif<\/code>。<\/p>", "chapters": [4], "points": 2}, {"kind": "judge", "titleHtml": "<ol start=\"39\">\n<li><code>break<\/code> 终止当前所在循环，而 <code>continue<\/code> 只跳过本轮剩余语句并进入下一次迭代。（　　）<\/li>\n<\/ol>", "bodyHtml": "", "options": [{"key": "√", "textHtml": "<p>正确<\/p>"}, {"key": "×", "textHtml": "<p>错误<\/p>"}], "answer": "√", "explanationHtml": "<p>在嵌套循环中，内层 <code>break<\/code> 只跳出内层；<code>continue<\/code> 不会终止整个循环。<\/p>", "chapters": [5], "points": 2}, {"kind": "judge", "titleHtml": "<ol start=\"40\">\n<li>Python 3.7 及以后版本的字典保留键的插入顺序，因此字典会自动按键的大小排序。（　　）<\/li>\n<\/ol>", "bodyHtml": "", "options": [{"key": "√", "textHtml": "<p>正确<\/p>"}, {"key": "×", "textHtml": "<p>错误<\/p>"}], "answer": "×", "explanationHtml": "<p>插入顺序是键加入字典的先后次序，不等于按键值大小排序。<\/p>", "chapters": [6], "points": 2}, {"kind": "fill", "titleHtml": "<ol start=\"41\">\n<li>数据类型与进制转换<\/li>\n<\/ol>", "bodyHtml": "<p>下列代码片段相互独立，请补全函数名或参数。<\/p>\n<pre><code class=\"language-python\">data_a = int(&quot;1010&quot;, ①)       # 结果为整数10\ndata_b = ②(20)                # 结果为20.0\ndata_c = ③(123)               # 结果为字符串&quot;123&quot;\ndata_d = ④(0.0)               # 结果为False\nprint(⑤(10))                  # 结果为0xa\n<\/code><\/pre>", "answers": ["2", "float", "str", "bool", "hex"], "accepted": [["2"], ["float"], ["str"], ["bool"], ["hex"]], "chapters": [2], "points": 5}, {"kind": "fill", "titleHtml": "<ol start=\"42\">\n<li>字符串索引、切片与格式化<\/li>\n<\/ol>", "bodyHtml": "<p>请根据注释中的目标结果补全代码。<\/p>\n<pre><code class=\"language-python\">s = &quot;〇一二三四五六七八九十&quot;\na = s[①]                     # &quot;一&quot;\nb = s[1:8:②]                 # &quot;一三五七&quot;\nc = s[③]                     # &quot;十九八七六五四三二一〇&quot;\nprint(f&quot;{3.1415926:④}&quot;)      # 3.14\nprint(1, 2, 3, sep=&quot;⑤&quot;)     # 1|2|3\n<\/code><\/pre>", "answers": ["1", "2", "::-1", ".2f", "|"], "accepted": [["1"], ["2"], ["::-1"], [".2f"], ["|"]], "chapters": [3], "points": 5}, {"kind": "fill", "titleHtml": "<ol start=\"43\">\n<li>循环控制语句<\/li>\n<\/ol>", "bodyHtml": "<p>下列代码片段相互独立。<\/p>\n<pre><code class=\"language-python\">total = 0\nfor num in range(1, 11):\n    if num % 2 == 0:\n        ①\n    total ② num ** 2       # 累加奇数平方\n\nn = int(input(&quot;请输入一个整数：&quot;))\nfor i in range(2, n):\n    if n % i == 0:\n        print(f&quot;{n}不是素数&quot;)\n        ③\n④:\n    print(f&quot;{n}是素数&quot;)\n\ni = 1\nwhile i &lt;= n:\n    i ⑤ 1                  # 更新循环变量\n<\/code><\/pre>", "answers": ["continue", "+=", "break", "else", "+="], "accepted": [["continue"], ["+="], ["break"], ["else"], ["+="]], "chapters": [5], "points": 5}, {"kind": "fill", "titleHtml": "<ol start=\"44\">\n<li>组合数据类型操作<\/li>\n<\/ol>", "bodyHtml": "<p>请补全列表、字典和集合操作。<\/p>\n<pre><code class=\"language-python\">scores = [85, 92, 95, 95]\nbest = ①(scores)\nindices = []\nfor idx, score in ②(scores):\n    if score == best:\n        indices.③(idx)\n\nd = {&quot;a&quot;: 1}\nvalue = d.④(&quot;b&quot;, 0)        # 键不存在时返回0\ncommon = {1, 2, 3} ⑤ {2, 3, 4}  # 结果为{2, 3}\n<\/code><\/pre>", "answers": ["max", "enumerate", "append", "get", "&"], "accepted": [["max"], ["enumerate"], ["append"], ["get"], ["&"]], "chapters": [6], "points": 5}];
+    const PRACTICE = [{"id": "P1", "title": "三次测量与误差判定", "chapters": [2, 3, 4], "bodyHtml": "<p>从键盘依次输入三次量筒读数（单位：mL），完成以下要求：<\/p>\n<ol>\n<li>使用 <code>float(input(...))<\/code> 获取三个读数，计算最大值、最小值及二者之差。<\/li>\n<li>若最大差值不超过 <code>2mL<\/code>，判定“测量误差合格”，计算平均体积并用 <code>round()<\/code> 保留两位小数；否则提示“误差过大，请重新测量”。<\/li>\n<li>使用 f-string 或 <code>format()<\/code> 按两位小数输出三次读数、最大差值和判定结果；合格时还要输出平均体积。<\/li>\n<li>分别用 <code>20, 21, 20.5<\/code> 和 <code>20, 23, 20.5<\/code> 测试两个分支。<\/li>\n<\/ol>\n<p>第一组测试的关键结果应为：最大差值 <code>1.00mL<\/code>，平均体积 <code>20.50mL<\/code>，测量误差合格。<\/p>", "answerHtml": "<h3>参考实现<\/h3>\n<pre><code class=\"language-python\">vol1 = float(input(&quot;请输入第1次读数（mL）：&quot;))\nvol2 = float(input(&quot;请输入第2次读数（mL）：&quot;))\nvol3 = float(input(&quot;请输入第3次读数（mL）：&quot;))\n\nmax_vol = max(vol1, vol2, vol3)\nmin_vol = min(vol1, vol2, vol3)\nvol_diff = max_vol - min_vol\n\nprint(f&quot;三次读数：{vol1:.2f}，{vol2:.2f}，{vol3:.2f} mL&quot;)\nprint(f&quot;最大差值：{vol_diff:.2f} mL&quot;)\n\nif vol_diff &lt;= 2:\n    average = round((vol1 + vol2 + vol3) / 3, 2)\n    print(&quot;测量误差合格&quot;)\n    print(f&quot;平均体积：{average:.2f} mL&quot;)\nelse:\n    print(&quot;误差过大，请重新测量&quot;)\n<\/code><\/pre>", "rubrics": [{"points": 5, "textHtml": "<p>正确使用输入、浮点数转换及变量保存三次读数。<\/p>"}, {"points": 5, "textHtml": "<p>正确使用 <code>max()<\/code>、<code>min()<\/code> 计算最大差值。<\/p>"}, {"points": 5, "textHtml": "<p>分支边界为 <code>&lt;=2<\/code>，两个分支均正确。<\/p>"}, {"points": 5, "textHtml": "<p>平均值计算与两位小数处理正确。<\/p>"}, {"points": 5, "textHtml": "<p>输出格式完整，并通过两组分支测试。<\/p>"}]}, {"id": "P2", "title": "成绩流循环统计", "chapters": [3, 4, 5], "bodyHtml": "<p>连续输入学生成绩，完成以下要求：<\/p>\n<ol>\n<li>使用 <code>while True<\/code> 构建持续输入循环，每次用 <code>float(input(...))<\/code> 读取成绩。<\/li>\n<li>成绩大于 100 时视为无效，使用 <code>continue<\/code> 跳过，不计入统计。<\/li>\n<li>成绩在 <code>[0,100]<\/code> 内时累加总分并计数；成绩小于 0 时使用 <code>break<\/code> 结束输入。<\/li>\n<li>循环结束后，若存在有效成绩，输出有效人数、总分和平均分（保留两位小数）；否则输出“没有有效的学生成绩”。<\/li>\n<li>依次输入 <code>85、92、105、78、-1<\/code> 测试，应统计 3 个有效成绩，总分 <code>255.00<\/code>，平均分 <code>85.00<\/code>；还需测试第一个输入即为负数的情况。<\/li>\n<\/ol>", "answerHtml": "<h3>参考实现<\/h3>\n<pre><code class=\"language-python\">total = 0.0\ncount = 0\n\nwhile True:\n    score = float(input(&quot;请输入学生成绩（负数结束）：&quot;))\n    if score &gt; 100:\n        print(&quot;成绩大于100，本次输入无效&quot;)\n        continue\n    elif 0 &lt;= score &lt;= 100:\n        total += score\n        count += 1\n    else:\n        break\n\nif count &gt; 0:\n    average = total / count\n    print(f&quot;有效人数：{count}&quot;)\n    print(f&quot;总分：{total:.2f}&quot;)\n    print(f&quot;平均分：{average:.2f}&quot;)\nelse:\n    print(&quot;没有有效的学生成绩&quot;)\n<\/code><\/pre>", "rubrics": [{"points": 5, "textHtml": "<p>持续输入、累加器和计数器初始化正确。<\/p>"}, {"points": 5, "textHtml": "<p><code>&gt;100<\/code> 时使用 <code>continue<\/code>，且不进入统计。<\/p>"}, {"points": 5, "textHtml": "<p>合法区间和负数结束条件正确，<code>break<\/code> 位置正确。<\/p>"}, {"points": 5, "textHtml": "<p>循环后先处理无有效成绩情况，避免除零。<\/p>"}, {"points": 5, "textHtml": "<p>总分、平均分及两种测试结果正确。<\/p>"}]}, {"id": "P3", "title": "成绩字典与选课集合", "chapters": [4, 5, 6], "bodyHtml": "<p>本题含 A、B 两项。<\/p>\n<p><strong>A．成绩字典（15分）<\/strong><\/p>\n<pre><code class=\"language-python\">scores = {&quot;小张&quot;: 69, &quot;小李&quot;: 93, &quot;小王&quot;: 82,\n          &quot;小赵&quot;: 78, &quot;小周&quot;: 56, &quot;小孙&quot;: 89}\n<\/code><\/pre>\n<ol>\n<li>遍历 <code>scores.items()<\/code> 生成“姓名—等级”字典：<code>&gt;=85<\/code> 优秀，<code>&gt;=70<\/code> 良好，<code>&gt;=60<\/code> 合格，其余不合格。<\/li>\n<li>使用字典统计各等级人数，并按“优秀、良好、合格、不合格”输出。<\/li>\n<li>找出最高分及所有获得最高分的学生。<\/li>\n<\/ol>\n<p><strong>B．选课集合（10分）<\/strong><\/p>\n<pre><code class=\"language-python\">xiaozhang = {&quot;Python&quot;, &quot;C语言&quot;, &quot;Java&quot;}\nxiaoli = {&quot;Python&quot;, &quot;C语言&quot;, &quot;C++&quot;}\n<\/code><\/pre>\n<p>输出两名学生共同选修的课程、全部不重复课程，以及小张选修但小李未选修的课程。集合输出顺序不作为判分依据。<\/p>", "answerHtml": "<h3>参考实现<\/h3>\n<pre><code class=\"language-python\">scores = {&quot;小张&quot;: 69, &quot;小李&quot;: 93, &quot;小王&quot;: 82,\n          &quot;小赵&quot;: 78, &quot;小周&quot;: 56, &quot;小孙&quot;: 89}\n\ngrade_dict = {}\nfor name, score in scores.items():\n    if score &gt;= 85:\n        grade = &quot;优秀&quot;\n    elif score &gt;= 70:\n        grade = &quot;良好&quot;\n    elif score &gt;= 60:\n        grade = &quot;合格&quot;\n    else:\n        grade = &quot;不合格&quot;\n    grade_dict[name] = grade\n\ngrade_count = {}\nfor grade in grade_dict.values():\n    grade_count[grade] = grade_count.get(grade, 0) + 1\n\nfor grade in [&quot;优秀&quot;, &quot;良好&quot;, &quot;合格&quot;, &quot;不合格&quot;]:\n    print(f&quot;{grade}：{grade_count.get(grade, 0)}人&quot;)\n\nhigh_score = max(scores.values())\ntop_students = [name for name, score in scores.items()\n                if score == high_score]\nprint(f&quot;最高分：{high_score}，学生：{top_students}&quot;)\n\nxiaozhang = {&quot;Python&quot;, &quot;C语言&quot;, &quot;Java&quot;}\nxiaoli = {&quot;Python&quot;, &quot;C语言&quot;, &quot;C++&quot;}\nprint(&quot;共同课程：&quot;, xiaozhang &amp; xiaoli)\nprint(&quot;全部课程：&quot;, xiaozhang | xiaoli)\nprint(&quot;小张特有课程：&quot;, xiaozhang - xiaoli)\n<\/code><\/pre>", "rubrics": [{"points": 5, "textHtml": "<p>正确遍历字典并生成等级字典，边界与分支顺序正确。<\/p>"}, {"points": 5, "textHtml": "<p>正确使用字典统计并输出各等级人数：2、2、1、1。<\/p>"}, {"points": 5, "textHtml": "<p>最高分及对应学生查找正确，能处理并列情况。<\/p>"}, {"points": 5, "textHtml": "<p>交集与并集使用正确，成员关系解释正确。<\/p>"}, {"points": 5, "textHtml": "<p>差集方向正确，得到小张特有课程 <code>Java<\/code>。<\/p>"}]}, {"id": "P4", "title": "设备日志批处理", "chapters": [3, 4, 5, 6], "bodyHtml": "<p>已知一组设备振动日志：<\/p>\n<pre><code class=\"language-python\">logs = [\n    &quot;2024-09-01 08:00,B-01,8.5&quot;,\n    &quot;2024-09-01 09:00,B-01,7.8&quot;,\n    &quot;2024-09-01 08:00,B-02,9.6&quot;,\n    &quot;2024-09-01 09:00,B-02,8.0&quot;,\n    &quot;2024-09-01 08:00,B-03,10.2&quot;\n]\n<\/code><\/pre>\n<p>完成以下要求：<\/p>\n<ol>\n<li>遍历日志，使用 <code>split(\",\")<\/code> 提取时间、设备编号和振动值，并将振动值转换为浮点数。<\/li>\n<li>按课程报警规则分类：<code>&lt;=8.0<\/code> 正常，<code>8.0&lt;值&lt;=9.5<\/code> 黄色预警，<code>&gt;9.5<\/code> 红色预警。逐条输出解析结果与级别。<\/li>\n<li>使用字典统计三个级别各有多少条记录。给定数据应得到正常 2 条、黄色预警 1 条、红色预警 2 条。<\/li>\n<li>使用集合统计出现过的设备总数；使用字典保存每台设备的最大振动值。给定数据共 3 台设备，B-01、B-02、B-03 的最大值分别为 8.5、9.6、10.2。<\/li>\n<li>最后遍历字典，按设备编号输出最大振动值。<\/li>\n<\/ol>", "answerHtml": "<h3>参考实现<\/h3>\n<pre><code class=\"language-python\">logs = [\n    &quot;2024-09-01 08:00,B-01,8.5&quot;,\n    &quot;2024-09-01 09:00,B-01,7.8&quot;,\n    &quot;2024-09-01 08:00,B-02,9.6&quot;,\n    &quot;2024-09-01 09:00,B-02,8.0&quot;,\n    &quot;2024-09-01 08:00,B-03,10.2&quot;\n]\n\nstatus_count = {&quot;正常&quot;: 0, &quot;黄色预警&quot;: 0, &quot;红色预警&quot;: 0}\ndevice_ids = set()\nmax_vibration = {}\n\nfor raw_log in logs:\n    log_time, device_id, value_text = raw_log.split(&quot;,&quot;)\n    value = float(value_text)\n\n    if value &lt;= 8.0:\n        status = &quot;正常&quot;\n    elif value &lt;= 9.5:\n        status = &quot;黄色预警&quot;\n    else:\n        status = &quot;红色预警&quot;\n\n    print(f&quot;{log_time}，{device_id}：{value:.1f}mm/s，{status}&quot;)\n    status_count[status] += 1\n    device_ids.add(device_id)\n\n    if device_id not in max_vibration or value &gt; max_vibration[device_id]:\n        max_vibration[device_id] = value\n\nprint(&quot;级别统计：&quot;, status_count)\nprint(&quot;设备总数：&quot;, len(device_ids))\nfor device_id, value in max_vibration.items():\n    print(f&quot;{device_id} 最大振动值：{value:.1f}mm/s&quot;)\n<\/code><\/pre>", "rubrics": [{"points": 5, "textHtml": "<p>正确遍历、拆分日志并完成浮点数转换。<\/p>"}, {"points": 5, "textHtml": "<p>三级分类与 8.0、9.5 边界完全正确。<\/p>"}, {"points": 5, "textHtml": "<p>使用字典计数，得到正常2、黄色1、红色2。<\/p>"}, {"points": 5, "textHtml": "<p>使用集合去重，并正确维护各设备最大值字典。<\/p>"}, {"points": 5, "textHtml": "<p>逐条结果与最终汇总输出完整，给定数据测试通过。<\/p>"}]}];
+    const CHAPTERS = [{"id": 1, "topics": "Python概述与开发环境", "focus": false}, {"id": 2, "topics": "重点：元素、类型、运算符与转换", "focus": true}, {"id": 3, "topics": "重点：基本函数、输入输出与格式化", "focus": true}, {"id": 4, "topics": "重点：分支结构、边界与随机库", "focus": true}, {"id": 5, "topics": "重点：循环、嵌套与循环控制", "focus": true}, {"id": 6, "topics": "重点：字符串、列表、元组、字典、集合", "focus": true}, {"id": 7, "topics": "函数、参数、返回值与作用域", "focus": false}, {"id": 8, "topics": "异常和程序调试", "focus": false}, {"id": 9, "topics": "文件与CSV", "focus": false}, {"id": 10, "topics": "程序设计实践与第三方库", "focus": false}];
+    const STORAGE_KEY = "python-final-self-test-v2-dual";
+    const CIRCLED = ["①", "②", "③", "④", "⑤"];
+    let toastTimer;
+    let clock = null;
+    let clockKind = null;
+
+    const defaultState = () => ({ answers: {}, code: {}, rubrics: {}, graded: false, elapsed: { theory: 0, practice: 0 }, filter: "all" });
+    let state = defaultState();
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && typeof saved === "object") state = Object.assign(defaultState(), saved);
+      } catch (error) {
+        console.warn("无法读取历史作答", error);
+      }
+      if (!state.elapsed || typeof state.elapsed !== "object") state.elapsed = { theory: 0, practice: 0 };
+      state.elapsed.theory = Number(state.elapsed.theory) || 0;
+      state.elapsed.practice = Number(state.elapsed.practice) || 0;
+    }
+
+    function saveState(showMessage = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const now = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("save-state").textContent = `已自动保存 · ${now}`;
+        if (showMessage) showToast("作答已保存到当前浏览器");
+      } catch (error) {
+        document.getElementById("save-state").textContent = "本地保存失败，请导出作答";
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    }
+
+    function normalizeAnswer(value) {
+      return String(value || "").trim()
+        .replace(/[`\s]/g, "")
+        .replace(/[（）]/g, char => char === "（" ? "(" : ")")
+        .replace(/，/g, ",");
+    }
+
+    function chapterLabel(chapters) {
+      return chapters.length > 1 ? `第${chapters.join("、")}章` : `第${chapters[0]}章`;
+    }
+
+    function getAnswer(id) { return state.answers[String(id)]; }
+    function isChoiceAnswered(q) { return Boolean(getAnswer(q.id)); }
+    function isFillAnswered(q) {
+      const values = getAnswer(q.id) || [];
+      return values.length === 5 && values.every(value => normalizeAnswer(value));
+    }
+    function isQuestionAnswered(q) { return q.kind === "fill" ? isFillAnswered(q) : isChoiceAnswered(q); }
+
+    function questionStatus(q) {
+      const selected = getAnswer(q.id);
+      if (!isQuestionAnswered(q)) return { className: "is-unanswered", label: "未完成", earned: 0 };
+      if (q.kind === "fill") {
+        const earned = q.answers.reduce((sum, answer, index) => {
+          const accepted = q.accepted[index] || [answer];
+          return sum + (accepted.some(item => normalizeAnswer(item) === normalizeAnswer(selected[index])) ? 1 : 0);
+        }, 0);
+        return earned === 5 ? { className: "is-correct", label: "5 / 5 分", earned } : { className: "is-wrong", label: `${earned} / 5 分`, earned };
+      }
+      const correct = selected === q.answer;
+      return correct ? { className: "is-correct", label: `回答正确 · +${q.points}分`, earned: q.points } : { className: "is-wrong", label: "回答错误 · 0分", earned: 0 };
+    }
+
+    function renderChoice(q) {
+      const selected = getAnswer(q.id) || "";
+      const status = state.graded ? questionStatus(q) : null;
+      const options = q.options.map(option => {
+        let extra = "";
+        if (state.graded && option.key === q.answer) extra = " answer-correct";
+        if (state.graded && option.key === selected && selected !== q.answer) extra = " answer-wrong";
+        return `<label class="option${extra}"><input type="radio" name="q${q.id}" value="${option.key}" data-qid="${q.id}" ${selected === option.key ? "checked" : ""} ${state.graded ? "disabled" : ""}><span class="option-key">${option.key}.</span><span class="option-text">${option.textHtml}</span></label>`;
+      }).join("");
+      const explanation = state.graded ? `<div class="explanation"><strong>正确答案：${q.answer}</strong>　${q.explanationHtml}</div>` : "";
+      return `<article class="question ${state.graded ? `graded ${status.className}` : ""}" data-question="${q.id}" data-kind="${q.kind}">
+        <div class="question-top"><span class="q-number">第 ${q.id} 题</span><span class="chapter-tag">${chapterLabel(q.chapters)}</span><span class="result-tag">${status ? status.label : ""}</span></div>
+        <div class="q-title">${q.titleHtml}</div>${q.bodyHtml}<div class="options">${options}</div>${explanation}</article>`;
+    }
+
+    function renderFill(q) {
+      const values = getAnswer(q.id) || [];
+      const status = state.graded ? questionStatus(q) : null;
+      const fields = q.answers.map((answer, index) => {
+        let resultClass = "";
+        if (state.graded) {
+          const accepted = q.accepted[index] || [answer];
+          resultClass = accepted.some(item => normalizeAnswer(item) === normalizeAnswer(values[index])) ? " blank-correct" : " blank-wrong";
+        }
+        return `<label class="blank-field"><span class="blank-label">${CIRCLED[index]}</span><input class="fill-input${resultClass}" data-qid="${q.id}" data-blank="${index}" value="${escapeHtml(values[index] || "")}" placeholder="填写第 ${index + 1} 空" autocomplete="off" spellcheck="false" ${state.graded ? "disabled" : ""}></label>`;
+      }).join("");
+      const explanation = state.graded ? `<div class="explanation"><strong>参考答案</strong><ol>${q.answers.map(answer => `<li><code>${escapeHtml(answer)}</code></li>`).join("")}</ol></div>` : "";
+      return `<article class="question ${state.graded ? `graded ${status.className}` : ""}" data-question="${q.id}" data-kind="fill">
+        <div class="question-top"><span class="q-number">第 ${q.id} 题</span><span class="chapter-tag">${chapterLabel(q.chapters)}</span><span class="result-tag">${status ? status.label : ""}</span></div>
+        <div class="q-title">${q.titleHtml}</div><div class="q-body">${q.bodyHtml}</div><div class="fill-answer-grid">${fields}</div>${explanation}</article>`;
+    }
+
+    function renderTheory() {
+      ["choice", "judge", "fill"].forEach(kind => {
+        const container = document.getElementById(`${kind}-list`);
+        const questions = QUESTIONS.filter(q => q.kind === kind);
+        container.innerHTML = questions.map(q => kind === "fill" ? renderFill(q) : renderChoice(q)).join("");
+      });
+      applyFilter();
+      updateDashboard();
+    }
+
+    function renderPractice() {
+      document.getElementById("practice-list").innerHTML = PRACTICE.map(task => {
+        const rubrics = task.rubrics.map((item, index) => {
+          const key = `${task.id}-${index}`;
+          return `<label class="rubric-item"><input type="checkbox" class="rubric-check" data-key="${key}" ${state.rubrics[key] ? "checked" : ""}><span class="rubric-points">+${item.points}</span><span>${item.textHtml}</span></label>`;
+        }).join("");
+        return `<details class="practice-card" data-practice="${task.id}">
+          <summary><span class="practice-number">${task.id}</span><span><span class="practice-title">${escapeHtml(task.title)}</span><br><span class="practice-sub">${chapterLabel(task.chapters)} · 25 分</span></span><span class="practice-score" id="practice-score-${task.id}">0 / 25</span></summary>
+          <div class="practice-content"><div class="task-statement">${task.bodyHtml}</div>
+            <label class="editor-label" for="code-${task.id}">我的代码 / 解题记录 <span>支持 Tab 缩进 · 自动保存</span></label>
+            <textarea class="code-editor" id="code-${task.id}" data-task="${task.id}" placeholder="# 在这里编写第 ${task.id} 题代码\n# 完成后请到本地 Python 环境运行验证" spellcheck="false">${escapeHtml(state.code[task.id] || "")}</textarea>
+            <div class="rubric-box"><h4>完成本地运行后，按实际达成情况自评</h4>${rubrics}</div>
+            <details class="reference"><summary>查看参考答案与说明</summary><div class="answer-content">${task.answerHtml}</div></details>
+          </div></details>`;
+      }).join("");
+      updatePracticeScores();
+    }
+
+    function calculateTheory() {
+      const result = { total: 0, choice: 0, judge: 0, fill: 0, wrong: [], unanswered: [] };
+      QUESTIONS.forEach(q => {
+        const status = questionStatus(q);
+        result.total += status.earned;
+        result[q.kind] += status.earned;
+        if (!isQuestionAnswered(q)) result.unanswered.push(q.id);
+        if (isQuestionAnswered(q) && status.earned < q.points) result.wrong.push(q.id);
+      });
+      return result;
+    }
+
+    function practiceTaskScore(task) {
+      return task.rubrics.reduce((sum, item, index) => sum + (state.rubrics[`${task.id}-${index}`] ? item.points : 0), 0);
+    }
+    function practiceTotal() { return PRACTICE.reduce((sum, task) => sum + practiceTaskScore(task), 0); }
+
+    function updatePracticeScores() {
+      PRACTICE.forEach(task => {
+        const element = document.getElementById(`practice-score-${task.id}`);
+        if (element) element.textContent = `${practiceTaskScore(task)} / 25`;
+      });
+    }
+
+    function updateDashboard() {
+      const result = state.graded ? calculateTheory() : null;
+      const answeredTheory = QUESTIONS.filter(isQuestionAnswered).length;
+      const answeredPractice = PRACTICE.filter(task => (state.code[task.id] || "").trim()).length;
+      document.getElementById("theory-score").innerHTML = result ? `${result.total} <span>/ 100</span>` : "— <span>/ 100</span>";
+      document.getElementById("theory-note").textContent = result ? `单选 ${result.choice} · 判断 ${result.judge} · 填空 ${result.fill} · 错题/未答 ${result.wrong.length + result.unanswered.length}` : "提交理论卷后生成";
+      document.getElementById("practice-score").innerHTML = `${practiceTotal()} <span>/ 100</span>`;
+      document.getElementById("progress-text").innerHTML = `${answeredTheory} <span>/ 44</span>`;
+      document.getElementById("overall-progress").style.width = `${answeredTheory / 44 * 100}%`;
+      document.getElementById("wrong-count").textContent = `${answeredPractice} / 4`;
+      document.getElementById("wrong-note").textContent = "实践课代码记录进度 · 独立自评";
+      document.getElementById("side-choice").textContent = `${QUESTIONS.filter(q => q.kind === "choice" && isQuestionAnswered(q)).length}/35`;
+      document.getElementById("side-judge").textContent = `${QUESTIONS.filter(q => q.kind === "judge" && isQuestionAnswered(q)).length}/5`;
+      document.getElementById("side-fill").textContent = `${QUESTIONS.filter(q => q.kind === "fill" && isQuestionAnswered(q)).length}/4`;
+      document.getElementById("side-practice").textContent = `${answeredPractice}/4`;
+      updatePracticeScores();
+      document.getElementById("theory-filters").classList.toggle("visible", state.graded);
+      if (state.graded) {
+        document.getElementById("score-breakdown").classList.add("visible");
+        document.getElementById("score-breakdown").innerHTML = [
+          ["理论总分", result.total, 100], ["单选题", result.choice, 70], ["判断题", result.judge, 10], ["填空题", result.fill, 20]
+        ].map(([name, score, max]) => `<div class="score-part"><b>${score} / ${max}</b><span>${name}</span></div>`).join("");
+        renderDiagnosis(result);
+      } else {
+        document.getElementById("score-breakdown").classList.remove("visible");
+      }
+      updateSubmitButton();
+    }
+
+    function updateSubmitButton() {
+      document.getElementById("submit-theory").textContent = state.graded ? "理论卷已评分" : "提交并评分理论卷";
+      document.getElementById("submit-theory").disabled = state.graded;
+      document.getElementById("submit-theory").style.opacity = state.graded ? ".55" : "1";
+    }
+
+    function renderDiagnosis(result) {
+      const stats = CHAPTERS.map(chapter => {
+        const related = QUESTIONS.filter(q => q.chapters.includes(chapter.id));
+        const possible = related.reduce((sum, q) => sum + q.points, 0);
+        const earned = related.reduce((sum, q) => sum + questionStatus(q).earned, 0);
+        const unanswered = related.filter(q => !isQuestionAnswered(q)).length;
+        return { ...chapter, possible, earned, unanswered, percent: possible ? Math.round(earned / possible * 100) : 0 };
+      });
+      document.getElementById("diagnosis-content").innerHTML = `<div class="diagnosis-grid">${stats.map(item => `
+        <div class="diagnosis-item"><div class="diagnosis-head"><b>第${item.id}章${item.focus ? " · 红标重点" : ""}</b><span class="diagnosis-percent">${item.percent}%</span></div>
+        <div class="progress-track"><div class="progress-bar" style="width:${item.percent}%"></div></div>
+        <div class="diagnosis-topic">${item.earned}/${item.possible} 分${item.unanswered ? ` · ${item.unanswered}题未完成` : ""}<br>${item.topics}</div></div>`).join("")}</div>
+        <p class="side-note">综合题计入多个相关章节，掌握度用于定位复习方向，不等同于独立章节测验成绩。</p>`;
+    }
+
+    function applyFilter() {
+      document.querySelectorAll(".question").forEach(card => {
+        if (!state.graded || state.filter === "all") { card.style.display = ""; return; }
+        const q = QUESTIONS.find(item => item.id === Number(card.dataset.question));
+        const answered = isQuestionAnswered(q);
+        const earned = questionStatus(q).earned;
+        const visible = state.filter === "wrong" ? answered && earned < q.points : state.filter === "unanswered" ? !answered : true;
+        card.style.display = visible ? "" : "none";
+      });
+      document.querySelectorAll(".filter-btn").forEach(button => button.classList.toggle("active", button.dataset.filter === state.filter));
+    }
+
+    function submitTheory() {
+      if (state.graded) return;
+      const unanswered = QUESTIONS.filter(q => !isQuestionAnswered(q)).length;
+      if (unanswered && !window.confirm(`理论卷还有 ${unanswered} 题未完整作答，未答题将计 0 分。确定提交吗？`)) return;
+      state.graded = true;
+      state.filter = "all";
+      saveState();
+      renderTheory();
+      document.getElementById("submit-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+      showToast(`理论成绩：${calculateTheory().total} / 100，已生成章节诊断`);
+    }
+
+    function retryTheory() {
+      if (!Object.keys(state.answers).length && !state.graded) { showToast("当前没有需要清除的理论作答"); return; }
+      if (!window.confirm("将清除理论答案和评分结果，编程代码与自评会保留。确定重新作答吗？")) return;
+      state.answers = {};
+      state.graded = false;
+      state.filter = "all";
+      saveState();
+      renderTheory();
+      document.getElementById("choice-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function exportAnswers() {
+      const result = state.graded ? calculateTheory() : null;
+      const lines = ["# Python 期末双科自测作答记录", "", `导出时间：${new Date().toLocaleString("zh-CN")}`, `理论课用时：${formatTime(state.elapsed.theory)}`, `实践课用时：${formatTime(state.elapsed.practice)}`, ""];
+      lines.push(result ? `理论成绩：${result.total}/100（单选 ${result.choice}/70，判断 ${result.judge}/10，填空 ${result.fill}/20）` : "理论成绩：尚未提交评分");
+      lines.push(`实践自评：${practiceTotal()}/100`, "");
+      if (result) lines.push(`错题：${result.wrong.length ? result.wrong.join("、") : "无"}`, `未完成：${result.unanswered.length ? result.unanswered.join("、") : "无"}`, "");
+      lines.push("## 理论作答", "");
+      QUESTIONS.forEach(q => {
+        const answer = getAnswer(q.id);
+        const display = q.kind === "fill" ? (answer || []).map((item, index) => `${CIRCLED[index]}${item || "（空）"}`).join("；") : (answer || "未答");
+        lines.push(`- 第${q.id}题：${display}`);
+      });
+      PRACTICE.forEach(task => {
+        lines.push("", `## 第${task.id}题 ${task.title}`, "", `自评：${practiceTaskScore(task)}/25`, "", "```python", state.code[task.id] || "# 未填写", "```");
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Python期末双科自测作答记录.md";
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast("作答记录已导出");
+    }
+
+    function formatTime(seconds) {
+      const hours = String(Math.floor(seconds / 3600)).padStart(2, "0");
+      const minutes = String(Math.floor(seconds % 3600 / 60)).padStart(2, "0");
+      const secs = String(seconds % 60).padStart(2, "0");
+      return `${hours}:${minutes}:${secs}`;
+    }
+    function updateTimer() {
+      document.getElementById("timer").textContent = formatTime(state.elapsed.theory);
+      document.getElementById("practice-timer").textContent = formatTime(state.elapsed.practice);
+    }
+    function toggleTimer(kind) {
+      const button = document.getElementById(kind === "theory" ? "timer-toggle" : "practice-timer-toggle");
+      if (clock && clockKind === kind) {
+        clearInterval(clock); clock = null; clockKind = null; button.textContent = "继续"; saveState(); return;
+      }
+      if (clock) {
+        clearInterval(clock);
+        document.getElementById(clockKind === "theory" ? "timer-toggle" : "practice-timer-toggle").textContent = "继续";
+      }
+      clockKind = kind;
+      clock = setInterval(() => {
+        state.elapsed[kind] += 1;
+        updateTimer();
+        if (state.elapsed[kind] % 10 === 0) saveState();
+      }, 1000);
+      button.textContent = "暂停";
+    }
+    function resetTimer(kind) {
+      state.elapsed[kind] = 0;
+      updateTimer();
+      saveState();
+    }
+
+    function continueAnswering() {
+      const next = QUESTIONS.find(q => !isQuestionAnswered(q));
+      if (next) {
+        document.querySelector(`[data-question="${next.id}"]`).scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (!state.graded) submitTheory();
+      else showToast("理论课已有完整记录，可筛选错题进行复习");
+    }
+
+    function continuePractice() {
+      const task = PRACTICE.find(item => !(state.code[item.id] || "").trim()) || PRACTICE[0];
+      const card = document.querySelector(`[data-practice="${task.id}"]`);
+      card.open = true;
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.addEventListener("click", event => {
+      const targetButton = event.target.closest("[data-target]");
+      if (targetButton) document.getElementById(targetButton.dataset.target).scrollIntoView({ behavior: "smooth" });
+      const filterButton = event.target.closest(".filter-btn");
+      if (filterButton) { state.filter = filterButton.dataset.filter; applyFilter(); saveState(); }
+    });
+
+    document.addEventListener("change", event => {
+      if (event.target.matches("input[type=radio][data-qid]")) {
+        state.answers[event.target.dataset.qid] = event.target.value;
+        saveState(); updateDashboard();
+      }
+      if (event.target.matches(".rubric-check")) {
+        state.rubrics[event.target.dataset.key] = event.target.checked;
+        saveState(); updateDashboard();
+      }
+    });
+
+    document.addEventListener("input", event => {
+      if (event.target.matches(".fill-input")) {
+        const id = event.target.dataset.qid;
+        const values = Array.isArray(state.answers[id]) ? state.answers[id] : ["", "", "", "", ""];
+        values[Number(event.target.dataset.blank)] = event.target.value;
+        state.answers[id] = values;
+        saveState(); updateDashboard();
+      }
+      if (event.target.matches(".code-editor")) {
+        state.code[event.target.dataset.task] = event.target.value;
+        saveState(); updateDashboard();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.target.matches(".code-editor") && event.key === "Tab") {
+        event.preventDefault();
+        const editor = event.target;
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        editor.value = editor.value.slice(0, start) + "    " + editor.value.slice(end);
+        editor.selectionStart = editor.selectionEnd = start + 4;
+        editor.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+
+    document.getElementById("submit-theory").addEventListener("click", submitTheory);
+    document.getElementById("retry-theory").addEventListener("click", retryTheory);
+    document.getElementById("continue-btn").addEventListener("click", continueAnswering);
+    document.getElementById("continue-practice-btn").addEventListener("click", continuePractice);
+    document.getElementById("export-btn").addEventListener("click", exportAnswers);
+    document.getElementById("print-btn").addEventListener("click", () => window.print());
+    document.getElementById("timer-toggle").addEventListener("click", () => toggleTimer("theory"));
+    document.getElementById("practice-timer-toggle").addEventListener("click", () => toggleTimer("practice"));
+    document.getElementById("timer-reset").addEventListener("click", () => resetTimer("theory"));
+    document.getElementById("practice-timer-reset").addEventListener("click", () => resetTimer("practice"));
+    document.getElementById("open-all-practice").addEventListener("click", event => {
+      const cards = [...document.querySelectorAll(".practice-card")];
+      const shouldOpen = cards.some(card => !card.open);
+      cards.forEach(card => card.open = shouldOpen);
+      event.target.textContent = shouldOpen ? "全部收起" : "全部展开";
+    });
+    document.getElementById("reset-practice").addEventListener("click", () => {
+      if (!window.confirm("只清除实践课代码和自评分，理论课记录保留。确定重做实践课吗？")) return;
+      state.code = {};
+      state.rubrics = {};
+      saveState();
+      renderPractice();
+      updateDashboard();
+      showToast("实践课作答已清空，理论课记录未改变");
+    });
+    document.getElementById("reset-all").addEventListener("click", () => {
+      if (!window.confirm("确定清空理论课与实践课的全部答案、代码、自评分和计时吗？此操作无法撤销，建议先导出作答。")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      if (clock) { clearInterval(clock); clock = null; clockKind = null; }
+      document.getElementById("timer-toggle").textContent = "开始";
+      document.getElementById("practice-timer-toggle").textContent = "开始";
+      renderTheory(); renderPractice(); updateTimer();
+      showToast("全部作答已清空");
+    });
+    window.addEventListener("beforeunload", () => saveState());
+
+    loadState();
+    renderTheory();
+    renderPractice();
+    updateTimer();
+  </script>
+</body>
+</html>
